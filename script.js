@@ -19,6 +19,51 @@ document.addEventListener('keydown', event => {
     }
 });
 
+const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+function countUp(value, delay) {
+    const target = Number(value.textContent);
+    // O número original mantém a largura e continua disponível para leitores de tela.
+    const tick = document.createElement('span');
+    tick.className = 'stat-tick';
+    tick.setAttribute('aria-hidden', 'true');
+    tick.textContent = '0';
+    value.before(tick);
+
+    const start = performance.now() + delay;
+    function update(now) {
+        const progress = Math.max(0, (now - start) / 1350);
+        if (progress >= 1 || reducedMotion.matches) {
+            tick.remove();
+            value.classList.add('counted');
+            return;
+        }
+        const next = String(Math.round(target * Math.sin(progress * Math.PI / 2)));
+        if (tick.textContent !== next) tick.textContent = next;
+        requestAnimationFrame(update);
+    }
+    requestAnimationFrame(update);
+}
+
+if (!reducedMotion.matches && 'IntersectionObserver' in window) {
+    const observer = new IntersectionObserver(entries => {
+        let delay = 0;
+        for (const {target, isIntersecting} of entries) {
+            if (!isIntersecting) continue;
+            observer.unobserve(target);
+            if (reducedMotion.matches) continue;
+            if (target.matches('.stat-value')) {
+                countUp(target, delay);
+                delay += 70;
+            } else {
+                target.classList.add('in-view');
+            }
+        }
+    });
+    document.querySelectorAll('.stat-value, .service, .about > *, .logos img')
+        .forEach(element => observer.observe(element));
+}
+
 const gallery = document.querySelector('.gallery-nav');
 if (gallery) {
     const photos = document.querySelectorAll('.slides img');
@@ -29,7 +74,14 @@ if (gallery) {
             photos[current].classList.remove('current');
             current = (current + (index ? 1 : -1) + photos.length) % photos.length;
             photos[current].classList.add('current');
-            gallery.querySelector('.caption').textContent = photos[current].dataset.label;
+            const caption = gallery.querySelector('.caption');
+            caption.textContent = photos[current].dataset.label;
+            if (!reducedMotion.matches) {
+                caption.animate([
+                    { opacity: 0, transform: 'translateY(6px)' },
+                    { opacity: 1, transform: 'translateY(0)' }
+                ], { duration: 320, easing: 'ease-out' });
+            }
             gallery.querySelector('.position span').textContent = String(current + 1).padStart(2, '0');
             gallery.querySelector('progress').value = current + 1;
         });

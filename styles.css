@@ -135,8 +135,18 @@ progress::-moz-progress-bar { background: var(--mint); }
 .stats { display: grid; grid-template-columns: repeat(4, 1fr); padding-block: 3rem; }
 .stats div { display: flex; flex-direction: column-reverse; align-items: center; gap: .4rem; }
 .stats div + div { border-left: 1px solid var(--line); }
-.stats dd { font-size: clamp(2.5rem, 3.7vw, 3.8rem); font-weight: 700; letter-spacing: -.055em; line-height: 1; }
-.stats span { color: #009f8c; font-weight: 400; margin-left: .05em; }
+.stats dd {
+    display: grid;
+    grid-template-columns: auto auto;
+    font-size: clamp(2.5rem, 3.7vw, 3.8rem);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -.055em;
+    line-height: 1;
+}
+.stat-tick, .stat-value { grid-area: 1 / 1; text-align: right; }
+.stat-tick + .stat-value { opacity: 0; }
+.plus { color: #009f8c; font-weight: 400; margin-left: .05em; }
 .stats dt { font-size: 1.03rem; color: var(--body); text-align: center; }
 
 /* Serviços e empresa */
@@ -315,9 +325,66 @@ footer details p { margin-top: .75rem; overflow-wrap: anywhere; }
     .actions { gap: .8rem; }
     .actions .button { padding-inline: .8rem; }
 }
+/* Movimento progressivo. O conteúdo é visível mesmo sem JavaScript. */
+@keyframes rise {
+    from { opacity: 0; transform: translateY(14px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+@keyframes settle {
+    from { transform: scale(1.045); }
+    to { transform: scale(1); }
+}
+@keyframes accent {
+    45% { transform: scale(1.18); }
+}
+@keyframes draw-check {
+    from { stroke-dashoffset: 30; }
+    to { stroke-dashoffset: 0; }
+}
 @media (prefers-reduced-motion: no-preference) {
+    :root { --ease-out: cubic-bezier(.22, 1, .36, 1); }
     html { scroll-behavior: smooth; }
+    .intro > *, .contact-intro, .thanks h1, .thanks p, .in-view {
+        animation: rise .62s var(--ease-out) backwards;
+    }
+    .intro h1, .thanks h1 { animation-delay: 70ms; }
+    .intro .lead, .thanks p { animation-delay: 145ms; }
+    .intro .actions { animation-delay: 215ms; }
+    /* O foco de teclado deve estar visível mesmo durante a entrada. */
+    :is(.intro .actions, .in-view):focus-within {
+        opacity: 1 !important;
+        transform: none !important;
+    }
+
+    .slides img.current { animation: settle 1.7s var(--ease-out); }
+    progress::-webkit-progress-value { transition: width .45s var(--ease-out); }
+    progress::-moz-progress-bar { transition: width .45s var(--ease-out); }
+    .counted + .plus { animation: accent .4s ease-out; }
+    .logos img:nth-child(2), .about > div { animation-delay: 85ms; }
+    .logos img:nth-child(3) { animation-delay: 170ms; }
+    .success .check { stroke-dasharray: 30; animation: draw-check .55s ease-out backwards; }
+    .gallery-nav button { transition: background-color .22s, color .22s; }
+    .icon { transition: transform .3s var(--ease-out); }
+    .button:active, .gallery-nav button:active { scale: .97; }
+}
+@media (min-width: 1051px) and (prefers-reduced-motion: no-preference) {
+    .service:nth-child(3n+2) { animation-delay: 65ms; }
+    .service:nth-child(3n) { animation-delay: 130ms; }
+}
+@media (min-width: 601px) and (max-width: 1050px) and (prefers-reduced-motion: no-preference) {
+    .service:nth-child(even) { animation-delay: 65ms; }
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    :is(.button, .service, .link):hover .up { transform: translate(3px, -3px); }
+    .link:hover .down { transform: translateY(3px); }
+    .gallery-nav button:hover .left { transform: translateX(-3px); }
+    .gallery-nav button:hover .right { transform: translateX(3px); }
 }
 @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { transition: none !important; }
+    .service:hover img { transform: none; }
+}
+@media print {
+    .stat-tick { display: none; }
+    .stat-tick + .stat-value { opacity: 1; }
 }
