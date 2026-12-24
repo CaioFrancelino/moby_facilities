@@ -1,0 +1,23 @@
+Options -Indexes
+
+# O desafio ACME em .well-known continua disponível.
+RewriteEngine On
+RewriteRule "(^|/)\.(?!well-known(?:/|$))" - [F,NC]
+RewriteRule "^(vendor|src|tests|dist|moby-private|auditoria-[^/]+)(/|$)" - [F,NC]
+RewriteRule "^assets/fonts/(demo\.html|legato_font(/|$))" - [F,NC]
+
+<Files "send_email.php">
+    LimitRequestBody 49152
+</Files>
+
+<FilesMatch "(?i)^(composer\.(json|lock)|.*\.(md|log|sql|bak|pem|key|ini|old|env|sh)|.*~)$">
+    Require all denied
+</FilesMatch>
+
+<IfModule mod_headers.c>
+    Header always set X-Content-Type-Options "nosniff"
+    Header always set X-Frame-Options "DENY"
+    Header always set Referrer-Policy "strict-origin-when-cross-origin"
+    Header always set Permissions-Policy "camera=(), microphone=(), geolocation=()"
+    Header always set Content-Security-Policy "default-src 'self'; base-uri 'none'; object-src 'none'; frame-ancestors 'none'; form-action 'self'; script-src 'self' https://app.rybbit.io; connect-src 'self' https://app.rybbit.io; style-src 'self' https://fonts.googleapis.com https://cdnjs.cloudflare.com; font-src 'self' https://fonts.gstatic.com https://cdnjs.cloudflare.com; img-src 'self' data:"
+</IfModule>

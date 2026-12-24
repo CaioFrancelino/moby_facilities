@@ -37,7 +37,7 @@
         <div class="hero-content">
             <h1>FALE CONOSCO PARA<br>MAIS INFORMAÇÕES</h1>
             <div class="consulta-inicial">
-                <button class="cta-button-contact" onclick="document.querySelector('.orcamento-section').scrollIntoView({ behavior: 'smooth' });">Agende uma consulta</button>
+                <button class="cta-button-contact">Agende uma consulta</button>
             </div>
         </div>
     </section>
@@ -53,27 +53,31 @@
                 <div class="form-row">
                     <div class="form-field">
                         <label for="name">Nome</label>
-                        <input type="text" name="name" required>
+                        <input type="text" id="name" name="name" maxlength="80" required>
                     </div>
                     <div class="form-field">
                         <label for="surname">Sobrenome</label>
-                        <input type="text" name="surname" required>
+                        <input type="text" id="surname" name="surname" maxlength="100" required>
                     </div>
                 </div>
                 
                 <div class="form-row">
                     <div class="form-field">
                         <label for="email">Email *</label>
-                        <input type="email" name="email" required pattern="[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$" title="Por favor, insira um email válido.">
+                        <input type="email" id="email" name="email" maxlength="254" required>
                     </div>
                     <div class="form-field">
                         <label for="about">Assunto</label>
-                        <input type="text" name="about" required>
+                        <input type="text" id="about" name="about" maxlength="150" required>
                     </div>
                 </div>
                 <label for="message">Mensagem</label>
-                <textarea name="message" required></textarea>
+                <textarea id="message" name="message" maxlength="3000" required></textarea>
                 
+                <div hidden>
+                    <label for="website">Deixe este campo vazio</label>
+                    <input type="text" id="website" name="website" tabindex="-1" autocomplete="off">
+                </div>
                 <button type="submit" class="btn-enviar">Enviar</button>
             </form>
         </div>

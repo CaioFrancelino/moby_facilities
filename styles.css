@@ -852,3 +852,12 @@ textarea {
         margin: 0;
     }
 }
+
+.hero.hero-thanks {
+    text-align: center;
+    padding: 80px 20px;
+}
+
+.hero-thanks .cta-button {
+    margin-top: 30px;
+}
