@@ -1,0 +1,171 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Moby;
+
+use Dotenv\Dotenv;
+use PHPMailer\PHPMailer\PHPMailer;
+use RuntimeException;
+
+const FIELD_LIMITS = ['name' => 80, 'surname' => 100, 'email' => 254, 'about' => 150, 'message' => 3000];
+const WINDOW_SECONDS = 900;
+const PER_IP = 5;
+const TOTAL = 100;
+
+function contactFields(array $post): ?array
+{
+    if (($post['website'] ?? '') !== '') {
+        return null;
+    }
+
+    $data = [];
+    foreach (FIELD_LIMITS as $key => $max) {
+        $value = $post[$key] ?? null;
+        if (!is_string($value) || strlen($value) > 4 * $max || !mb_check_encoding($value, 'UTF-8')) {
+            return null;
+        }
+        if ($key === 'message') {
+            $value = str_replace(["\r\n", "\r"], "\n", $value);
+            if (preg_match('/[\x00-\x08\x0B-\x1F\x7F]/', $value)) {
+                return null;
+            }
+        } elseif (preg_match('/[\p{Cc}\p{Zl}\p{Zp}]/u', $value)) {
+            return null;
+        }
+        $value = trim($value);
+        if (!preg_match('/\S/u', $value) || mb_strlen($value, 'UTF-8') > $max) {
+            return null;
+        }
+        $data[$key] = $value;
+    }
+
+    return filter_var($data['email'], FILTER_VALIDATE_EMAIL) ? $data : null;
+}
+
+function requestStatus(array $server): int
+{
+    if (($server['REQUEST_METHOD'] ?? '') !== 'POST') {
+        return 405;
+    }
+    if ((int) ($server['CONTENT_LENGTH'] ?? 0) > 49152) {
+        return 413;
+    }
+    $type = explode(';', $server['CONTENT_TYPE'] ?? '')[0];
+    if (strtolower(trim($type)) !== 'application/x-www-form-urlencoded') {
+        return 415;
+    }
+    if (isset($server['HTTP_SEC_FETCH_SITE']) && $server['HTTP_SEC_FETCH_SITE'] !== 'same-origin') {
+        return 403;
+    }
+    if (isset($server['HTTP_ORIGIN'])) {
+        $host = strtolower($server['HTTP_HOST'] ?? '');
+        $local = preg_match('/^(localhost|127\.0\.0\.1)(:\d+)?$/D', $host);
+        $origin = strtolower($server['HTTP_ORIGIN']);
+        if ($origin !== "https://$host" && !($local && $origin === "http://$host")) {
+            return 403;
+        }
+    }
+    return 200;
+}
+
+function privateDirectory(): string
+{
+    $configured = getenv('MOBY_PRIVATE_DIR', true) ?: dirname(__DIR__, 2) . '/moby-private';
+    $path = realpath($configured);
+    $root = realpath(($_SERVER['DOCUMENT_ROOT'] ?? '') ?: dirname(__DIR__));
+    if (!$path || !$root || !is_dir($path) || str_starts_with($path . '/', rtrim($root, '/') . '/')) {
+        throw new RuntimeException('Diretório privado indisponível.');
+    }
+    return $path;
+}
+
+// Um único arquivo com no máximo TOTAL registros. A trava serializa a reserva
+// de vagas antes do SMTP, inclusive quando há vários processos PHP.
+function retryAfter(string $directory, string $ip, int $now): int
+{
+    $address = inet_pton($ip);
+    if ($address === false) {
+        throw new RuntimeException('Endereço indisponível.');
+    }
+    $file = fopen($directory . '/contact-limits.json', 'c+');
+    if (!$file || !flock($file, LOCK_EX)) {
+        throw new RuntimeException('Controle de envio indisponível.');
+    }
+    try {
+        $raw = stream_get_contents($file);
+        $state = $raw === '' ? [] : json_decode($raw, true, 8, JSON_THROW_ON_ERROR);
+        $active = array_values(array_filter(
+            $state['events'] ?? [],
+            static fn(array $event): bool => $event[0] > $now - WINDOW_SECONDS
+        ));
+        $salt = $active ? $state['salt'] : bin2hex(random_bytes(16));
+        $client = hash_hmac('sha256', $address, $salt);
+        $mine = array_values(array_filter($active, static fn(array $event): bool => $event[1] === $client));
+        if (count($mine) >= PER_IP || count($active) >= TOTAL) {
+            $oldest = count($mine) >= PER_IP ? $mine[0] : $active[0];
+            return max(1, $oldest[0] + WINDOW_SECONDS - $now);
+        }
+        $active[] = [$now, $client];
+        $json = json_encode(['salt' => $salt, 'events' => $active], JSON_THROW_ON_ERROR);
+        if (!rewind($file) || !ftruncate($file, 0) || fwrite($file, $json) !== strlen($json) || !fflush($file)) {
+            throw new RuntimeException('Falha ao registrar o limite.');
+        }
+        return 0;
+    } finally {
+        fclose($file);
+    }
+}
+
+function mailConfig(string $directory): array
+{
+    $file = Dotenv::createArrayBacked($directory)->safeLoad();
+    $config = [];
+    foreach (['MAIL_HOST', 'MAIL_PORT', 'MAIL_USERNAME', 'MAIL_PASSWORD', 'MAIL_FROM', 'MAIL_FROM_NAME', 'MAIL_TO'] as $key) {
+        $value = getenv($key, true);
+        if ($value === false) {
+            $value = $file[$key] ?? '';
+        }
+        if (trim($value) === '' || preg_match('/[\r\n\x00]/', $value)) {
+            throw new RuntimeException('Configuração SMTP incompleta.');
+        }
+        $config[$key] = $value;
+    }
+    if (!filter_var($config['MAIL_HOST'], FILTER_VALIDATE_DOMAIN, FILTER_FLAG_HOSTNAME)
+        || !filter_var($config['MAIL_PORT'], FILTER_VALIDATE_INT, ['options' => ['min_range' => 1, 'max_range' => 65535]])
+        || !filter_var($config['MAIL_FROM'], FILTER_VALIDATE_EMAIL)
+        || !filter_var($config['MAIL_TO'], FILTER_VALIDATE_EMAIL)) {
+        throw new RuntimeException('Configuração SMTP inválida.');
+    }
+    return $config;
+}
+
+function contactMail(array $data, array $config): PHPMailer
+{
+    $mail = new PHPMailer(true);
+    $mail->isSMTP();
+    $mail->CharSet = PHPMailer::CHARSET_UTF8;
+    $mail->Host = $config['MAIL_HOST'];
+    $mail->SMTPAuth = true;
+    $mail->Username = $config['MAIL_USERNAME'];
+    $mail->Password = $config['MAIL_PASSWORD'];
+    $mail->Port = (int) $config['MAIL_PORT'];
+    $mail->SMTPSecure = $mail->Port === 465 ? PHPMailer::ENCRYPTION_SMTPS : PHPMailer::ENCRYPTION_STARTTLS;
+    $mail->Timeout = 10;
+    $mail->setFrom($config['MAIL_FROM'], $config['MAIL_FROM_NAME']);
+    $mail->addAddress($config['MAIL_TO']);
+    $mail->addReplyTo($data['email'], $data['name'] . ' ' . $data['surname']);
+    $mail->Subject = 'Novo contato: ' . $data['about'];
+    $mail->isHTML(true);
+    $html = array_map(static fn(string $s): string => htmlspecialchars($s, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'), $data);
+    $mail->Body = sprintf(
+        '<p><strong>Nome:</strong> %s %s</p><p><strong>E-mail:</strong> %s</p>'
+        . '<p><strong>Assunto:</strong> %s</p><p><strong>Mensagem:</strong><br>%s</p>',
+        $html['name'], $html['surname'], $html['email'], $html['about'], nl2br($html['message'])
+    );
+    $mail->AltBody = sprintf(
+        "Nome: %s %s\nE-mail: %s\nAssunto: %s\nMensagem:\n%s",
+        $data['name'], $data['surname'], $data['email'], $data['about'], $data['message']
+    );
+    return $mail;
+}
