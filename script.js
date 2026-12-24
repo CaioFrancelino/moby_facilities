@@ -1,107 +1,81 @@
-// Script para animações e interatividade
+const menuButton = document.querySelector('.menu-toggle');
+const menu = document.getElementById('menu');
 
-document.addEventListener('DOMContentLoaded', function() {
-    // Animação suave de scroll para links internos
-    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
-        anchor.addEventListener('click', function (e) {
-            e.preventDefault();
-            document.getElementById(this.hash.slice(1))?.scrollIntoView({
-                behavior: 'smooth'
+function closeMenu() {
+    menuButton.setAttribute('aria-expanded', 'false');
+}
+
+menuButton.hidden = false;
+menuButton.addEventListener('click', () => {
+    const open = menuButton.getAttribute('aria-expanded') === 'true';
+    menuButton.setAttribute('aria-expanded', String(!open));
+    if (!open) menu.querySelector('a').focus({ preventScroll: true });
+});
+menu.addEventListener('click', closeMenu);
+document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && menuButton.getAttribute('aria-expanded') === 'true') {
+        closeMenu();
+        menuButton.focus();
+    }
+});
+
+const gallery = document.querySelector('.gallery-nav');
+if (gallery) {
+    const photos = document.querySelectorAll('.slides img');
+    let current = 0;
+    gallery.hidden = false;
+    gallery.querySelectorAll('button').forEach((button, index) => {
+        button.addEventListener('click', () => {
+            photos[current].classList.remove('current');
+            current = (current + (index ? 1 : -1) + photos.length) % photos.length;
+            photos[current].classList.add('current');
+            gallery.querySelector('.caption').textContent = photos[current].dataset.label;
+            gallery.querySelector('.position span').textContent = String(current + 1).padStart(2, '0');
+            gallery.querySelector('progress').value = current + 1;
+        });
+    });
+}
+
+const form = document.getElementById('orcamento');
+if (form) {
+    const service = new URLSearchParams(location.search).get('servico');
+    const subject = form.elements.namedItem('about');
+    if (service && !subject.value && /^[\p{L} -]{1,80}$/u.test(service)) {
+        subject.value = service;
+    }
+
+    // Sem JavaScript, o POST normal continua usando o mesmo endpoint.
+    form.addEventListener('submit', async event => {
+        event.preventDefault();
+        const button = form.querySelector('button');
+        if (button.disabled) return;
+        const feedback = document.getElementById('feedback');
+        feedback.textContent = '';
+        button.disabled = true;
+        button.querySelector('span').textContent = 'Enviando…';
+        try {
+            const response = await fetch(form.action, {
+                method: 'POST',
+                body: new URLSearchParams(new FormData(form)),
+                mode: 'same-origin'
             });
-        });
-    });
-
-    // Botões de chamada para ação
-    const ctaButtons = document.querySelectorAll('button.cta-button, button.footer-button, button.green-button');
-    ctaButtons.forEach(button => {
-        button.addEventListener('click', function() {
-            // Redirecionar para a página de contato
-            window.location.href = '/contact.html';
-        });
-    });
-
-    document.querySelector('.cta-button-contact')?.addEventListener('click', () => {
-        document.querySelector('.orcamento-section')?.scrollIntoView({ behavior: 'smooth' });
-    });
-
-    // Animação de fade-in para elementos quando são visíveis no scroll
-    const animateOnScroll = function() {
-        const elements = document.querySelectorAll('.stat-item, .service-item, .excellence-item, .testimonial');
-        
-        elements.forEach(element => {
-            const elementTop = element.getBoundingClientRect().top;
-            const windowHeight = window.innerHeight;
-            
-            if (elementTop < windowHeight - 100) {
-                element.style.opacity = '1';
-                element.style.transform = 'translateY(0)';
+            const confirmation = new URL('agradecimento.html', location.href);
+            if (response.ok && response.redirected && response.url === confirmation.href) {
+                location.assign(confirmation);
+                return;
             }
-        });
-    };
-
-    // Inicializar estilos para animação
-    const elementsToAnimate = document.querySelectorAll('.stat-item, .service-item, .excellence-item, .testimonial');
-    elementsToAnimate.forEach(element => {
-        element.style.opacity = '0';
-        element.style.transform = 'translateY(20px)';
-        element.style.transition = 'opacity 0.5s ease, transform 0.5s ease';
-    });
-
-    // Executar animação no carregamento e no scroll
-    window.addEventListener('scroll', animateOnScroll);
-    animateOnScroll(); // Executar uma vez no carregamento
-});
-
-document.addEventListener("DOMContentLoaded", () => {
-    const counters = document.querySelectorAll('.counter');
-    if (!counters.length) return;
-    const duration = 2000; // Duration of the animation in milliseconds
-
-    const animateCounters = () => {
-        counters.forEach(counter => {
-            const target = +counter.getAttribute('data-target');
-            const start = 0;
-            const startTime = performance.now();
-
-            const updateCount = (currentTime) => {
-                const elapsedTime = currentTime - startTime;
-                const progress = Math.min(elapsedTime / duration, 1); // Ensure progress doesn't exceed 1
-                const easeInOut = progress < 0.5
-                    ? 2 * progress * progress
-                    : -1 + (4 - 2 * progress) * progress; // Ease-in-out formula
-                const currentValue = Math.ceil(start + (target - start) * easeInOut);
-
-                counter.innerText = `+${currentValue}`;
-
-                if (progress < 1) {
-                    requestAnimationFrame(updateCount);
-                } else {
-                    counter.innerText = `+${target}`;
-                }
+            const messages = {
+                413: 'Sua mensagem ficou muito longa. Reduza o texto e tente novamente.',
+                422: 'Confira os campos e o endereço de e-mail antes de enviar novamente.',
+                429: 'Limite de envios atingido. Aguarde alguns minutos e tente novamente.'
             };
-
-            requestAnimationFrame(updateCount);
-        });
-    };
-
-    const isInViewport = (element) => {
-        const rect = element.getBoundingClientRect();
-        return (
-            rect.top >= 0 &&
-            rect.left >= 0 &&
-            rect.bottom <= (window.innerHeight || document.documentElement.clientHeight) &&
-            rect.right <= (window.innerWidth || document.documentElement.clientWidth)
-        );
-    };
-
-    const onScroll = () => {
-        counters.forEach(counter => {
-            if (isInViewport(counter)) {
-                animateCounters();
-                window.removeEventListener('scroll', onScroll);
-            }
-        });
-    };
-
-    window.addEventListener('scroll', onScroll);
-});
+            feedback.textContent = messages[response.status] ||
+                'Não foi possível confirmar o envio. Tente mais tarde ou use o telefone abaixo.';
+        } catch {
+            feedback.textContent = 'Não foi possível confirmar o envio. Confira sua conexão.';
+        } finally {
+            button.disabled = false;
+            button.querySelector('span').textContent = 'Enviar mensagem';
+        }
+    });
+}

@@ -1,207 +1,150 @@
-<!DOCTYPE html>
-<html lang="pt-br">
+<!doctype html>
+<html lang="pt-BR">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Moby Facilities</title>
-    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
-    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
-    <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
-    <link rel="manifest" href="/site.webmanifest">
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Facilities, segurança e gestão predial | Moby Facilities</title>
+    <meta name="description" content="Conheça os serviços da Moby para empresas e condomínios, da recepção e controle de acesso à limpeza e manutenção predial.">
+    <meta name="theme-color" content="#00545a">
+    <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+    <link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="favicon-16x16.png">
+    <link rel="manifest" href="site.webmanifest">
     <link rel="stylesheet" href="styles.css">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
     <script src="script.js" defer></script>
-    <script
-    src="https://app.rybbit.io/api/script.js"
-    data-site-id="522"
-    defer
-></script>
+    <script src="https://app.rybbit.io/api/script.js" data-site-id="522" defer></script>
 </head>
 <body>
-    <!-- Cabeçalho -->
+    <a class="skip" href="#conteudo">Pular para o conteúdo</a>
     <header>
-        <div class="header_menu">
-            <div class="logo">
-                <img src="assets/img/Logos/moby_logo_horizontal.png" alt="Moby Facilities">
-            </div>
-            <nav>
-                <ul>
-                    <!-- <li><a href="#">Trabalhos</a></li> -->
-                    <li><a href="/contact.html">Contato</a></li>
-                </ul>
+        <div class="wrap bar">
+            <a class="brand" href="index.html" aria-label="Moby Facilities, início"><img src="assets/img/Logos/moby_logo_horizontal.png" width="1416" height="574" alt="Moby Facilities"></a>
+            <nav id="menu" aria-label="Navegação principal">
+                <a href="index.html" aria-current="page">Início</a>
+                <a href="#servicos">Serviços</a>
+                <a href="#sobre">A Moby</a>
+                <a href="#clientes">Clientes</a>
             </nav>
+            <a class="button header-action" href="contact.html">Fale conosco <svg class="icon up" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"/></svg></a>
+            <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="menu" aria-label="Menu de navegação" hidden>
+                <svg class="icon menu" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg><svg class="icon close" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5l14 14M5 19 19 5"/></svg>
+            </button>
         </div>
     </header>
-
-    <!-- Ícones de redes sociais fixos à direita -->
-    <div class="social-icons">
-        <a href="#" class="social-icon"><i class="fab fa-facebook-f"></i></a>
-        <a href="https://www.instagram.com/mobyfacilities?igsh=aDFsd2RndHZjNnds" class="social-icon"><i class="fab fa-instagram"></i></a>
-        <a href="#" class="social-icon"><i class="fab fa-linkedin-in"></i></a>
-    </div>
-
-    <!-- Seção Hero -->
-    <section class="hero">
-        <div class="hero-content">
-            <h1>UNINDO FORÇAS<br>PARA SERVIR<br>MELHOR</h1>
-            <p>Existimos para que você seja bem atendido em<br>soluções de Facilities, Segurança e Administração<br>Empresarial e Predial</p>
-            <button class="cta-button">Fale conosco</button>
-        </div>
-    </section>
-
-    <!-- Seção Sobre -->
-    <section class="about">
-        <div class="about-text">
-            <p>Com profissionais extremamente selecionados, oferecemos treinamento e capacitação<br>para todos os colaboradores. Contamos ainda com plataformas estruturadas<br>para que nossos clientes sejam atendidos com excelência<br>e tenham constantemente nosso suporte.</p>
-        </div>
-        
-        <div class="mission">
-            <h2>Missão</h2>
-            <p>Estar presente na vida do cliente de uma maneira harmoniosa<br>com integridade, qualidade e compromisso.</p>
-        </div>
-    </section>
-
-    <!-- Seção Estatísticas -->
-    <section class="stats">
-        <div class="stat-item">
-            <h2 class="counter" data-target="10">+0</h2>
-            <p>Anos de confiança</p>
-        </div>
-        <div class="stat-item">
-            <h2 class="counter" data-target="40">+0</h2>
-            <p>Clientes satisfeitos</p>
-        </div>
-        <div class="stat-item">
-            <h2 class="counter" data-target="80">+0</h2>
-            <p>Membros na equipe</p>
-        </div>
-        <div class="stat-item">
-            <h2 class="counter" data-target="600">+0</h2>
-            <p>Locais atendidos</p>
-        </div>
-    </section>
-
-    <!-- Seção Cultura -->
-    <section class="culture">
-        <h2>Nossa cultura é servir! Um compromisso que realizamos com orgulho e dedicação.</h2>
-        <button class="green-button">Mais detalhes</button>
-        
-        <div class="services-grid">
-            <div class="service-item">
-                <div class="service-image">
-                    <img src="/assets/img/img_gallery_front_desk.jpg" alt="Recepção">
+    <main id="conteudo">
+        <section class="hero" aria-labelledby="slogan">
+            <div class="slides" aria-hidden="true">
+                <img class="current" src="assets/img/img_gallery_cleaning.jpg" data-label="Limpeza e conservação" fetchpriority="high" alt="">
+                <img src="assets/img/img_gallery_front_desk.jpg" data-label="Recepção" loading="lazy" alt="">
+                <img src="assets/img/img_gallery_cams.jpg" data-label="Controle de acesso" loading="lazy" alt="">
+            </div>
+            <div class="wrap hero-inner">
+                <div class="intro">
+                    <p class="eyebrow">Facilities e gestão predial</p>
+                    <h1 id="slogan">Unindo forças<br>para servir <em>melhor.</em></h1>
+                    <p class="lead">Cuidamos da limpeza, segurança e manutenção de empresas e condomínios com equipes treinadas para cada ambiente.</p>
+                    <div class="actions">
+                        <a class="button light" href="contact.html">Solicitar orçamento <svg class="icon up" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"/></svg></a>
+                        <a class="link" href="#servicos">Nossos serviços <svg class="icon down" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18m-8-8 8 8 8-8"/></svg></a>
+                    </div>
                 </div>
-                <h3>Recepção</h3>
-            </div>
-            
-            <div class="service-item">
-                <div class="service-image">
-                    <img src="/assets/img/img_gallery_cams.jpg" alt="Controle de Acesso">
+                <div class="gallery-nav" hidden>
+                    <div class="position" aria-hidden="true"><span>01</span><progress value="1" max="3"></progress>03</div>
+                    <span class="caption" aria-live="polite">Limpeza e conservação</span>
+                    <button type="button" aria-label="Foto anterior"><svg class="icon left" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12H3m8-8-8 8 8 8"/></svg></button>
+                    <button type="button" aria-label="Próxima foto"><svg class="icon right" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h18m-8-8 8 8-8 8"/></svg></button>
                 </div>
-                <h3>Controle de Acesso</h3>
             </div>
-            
-            <div class="service-item">
-                <div class="service-image">
-                    <img src="/assets/img/img_gallery_post_construction_cleaning.jpg" alt="Limpeza Pós-Obra">
+        </section>
+        <dl class="wrap stats" aria-label="A Moby em números">
+            <div><dt>Anos de experiência</dt><dd>10<span>+</span></dd></div>
+            <div><dt>Clientes satisfeitos</dt><dd>40<span>+</span></dd></div>
+            <div><dt>Profissionais na equipe</dt><dd>80<span>+</span></dd></div>
+            <div><dt>Locais atendidos</dt><dd>600<span>+</span></dd></div>
+        </dl>
+        <section class="services block" id="servicos">
+            <div class="wrap">
+                <p class="eyebrow">Nossos serviços</p>
+                <h2>O que a Moby faz por você</h2>
+                <div class="service-grid">
+                <a class="service" href="contact.html?servico=Limpeza%20e%20conserva%C3%A7%C3%A3o" aria-label="Pedir orçamento de limpeza e conservação">
+                    <div class="service-photo"><img loading="lazy" src="assets/img/img_gallery_cleaning.jpg" alt=""></div>
+                    <h3>Limpeza e conservação <svg class="icon up" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"/></svg></h3>
+                    <p>Limpeza diária de escritórios, áreas comuns e espaços de circulação.</p>
+                </a>
+                <a class="service" href="contact.html?servico=Recep%C3%A7%C3%A3o" aria-label="Pedir orçamento de recepção">
+                    <div class="service-photo"><img loading="lazy" src="assets/img/img_gallery_front_desk.jpg" alt=""></div>
+                    <h3>Recepção <svg class="icon up" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"/></svg></h3>
+                    <p>Acolhimento, orientação e encaminhamento de visitantes.</p>
+                </a>
+                <a class="service" href="contact.html?servico=Controle%20de%20acesso" aria-label="Pedir orçamento de controle de acesso">
+                    <div class="service-photo"><img loading="lazy" src="assets/img/img_gallery_cams.jpg" alt=""></div>
+                    <h3>Controle de acesso <svg class="icon up" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"/></svg></h3>
+                    <p>Acompanhamento da entrada e saída de pessoas nas instalações.</p>
+                </a>
+                <a class="service" href="contact.html?servico=Manuten%C3%A7%C3%A3o" aria-label="Pedir orçamento de manutenção">
+                    <div class="service-photo"><img loading="lazy" src="assets/img/img_gallery_maintenance.jpg" alt=""></div>
+                    <h3>Manutenção <svg class="icon up" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"/></svg></h3>
+                    <p>Cuidados preventivos e reparos nas instalações prediais.</p>
+                </a>
+                <a class="service" href="contact.html?servico=Limpeza%20p%C3%B3s-obra" aria-label="Pedir orçamento de limpeza pós-obra">
+                    <div class="service-photo"><img loading="lazy" src="assets/img/img_gallery_post_construction_cleaning.jpg" alt=""></div>
+                    <h3>Limpeza pós-obra <svg class="icon up" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"/></svg></h3>
+                    <p>Remoção de resíduos e limpeza dos ambientes para a entrega da obra.</p>
+                </a>
+                <a class="service" href="contact.html?servico=Espa%C3%A7os%20de%20entretenimento" aria-label="Pedir orçamento de espaços de entretenimento">
+                    <div class="service-photo"><img loading="lazy" src="assets/img/img_gallery_entertainment.jpg" alt=""></div>
+                    <h3>Espaços de entretenimento <svg class="icon up" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"/></svg></h3>
+                    <p>Conservação e preparação dos espaços para receber o público.</p>
+                </a>
                 </div>
-                <h3>Limpeza Pós-Obra</h3>
             </div>
-            
-            <div class="service-item">
-                <div class="service-image">
-                    <img src="/assets/img/img_gallery_maintenance.jpg" alt="Manutenção">
+        </section>
+        <section class="wrap block about" id="sobre">
+            <img loading="lazy" src="assets/img/bg-main-section.jpg" alt="Profissional de limpeza em um edifício corporativo">
+            <div>
+                <p class="eyebrow">A Moby</p>
+                <h2>Nossa cultura é servir.</h2>
+                <p>Da recepção à manutenção, selecionamos e treinamos os profissionais que cuidam do seu espaço. Acompanhamos as equipes de perto e damos suporte aos clientes no dia a dia.</p>
+                <p>Nossa missão é participar da rotina de cada cliente com integridade, qualidade e compromisso.</p>
+                <a class="button" href="contact.html">Converse com a equipe <svg class="icon up" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"/></svg></a>
+            </div>
+        </section>
+        <section class="wrap clients block" id="clientes">
+            <h2>Quem confia na Moby</h2>
+            <div class="logos">
+                <img src="assets/img/logo_st_marche.png" loading="lazy" alt="St. Marche">
+                <img src="assets/img/logo_bradesco.png" loading="lazy" alt="Bradesco">
+                <img src="assets/img/logo_cultura_inglesa.png" loading="lazy" alt="Cultura Inglesa">
+            </div>
+            <details class="reviews">
+                <summary>Ver depoimentos</summary>
+                <div>
+                    <blockquote>“Mais o cabo resolver com qualidade e eficiência o seu trabalho, e ser uma pessoa de confiança para a imagem da nossa marca.”<cite>St. Marche</cite></blockquote>
+                    <blockquote>“Um facilitador de soluções de nossas rotinas e colaborador. Valor em cada empresa de nosso grupo.”<cite>Bradesco</cite></blockquote>
+                    <blockquote>“Não ter de se preocupar com os itens que envolvem nossa estrutura é poder focar em nosso propósito nos diferencia dos demais.”<cite>Cultura Inglesa</cite></blockquote>
                 </div>
-                <h3>Manutenção</h3>
-            </div>
-            
-            <div class="service-item">
-                <div class="service-image">
-                    <img src="assets/img/img_gallery_entertainment.jpg" alt="Espaço de entretenimento">
-                </div>
-                <h3>Espaço de entretenimento</h3>
-            </div>
-            
-            <div class="service-item">
-                <div class="service-image">
-                    <img src="assets/img/img_gallery_cleaning.jpg" alt="Limpeza e Conservação">
-                </div>
-                <h3>Limpeza e Conservação</h3>
-            </div>
-        </div>
-    </section>
-
-    <!-- Seção Excelência -->
-    <section class="excellence">
-        <h2>Excelência é o nosso lema</h2>
-        
-        <div class="excellence-items">
-            <div class="excellence-item">
-                <div class="icon">
-                    <i class="fas fa-users"></i>
-                </div>
-                <h3>Prestadores experientes</h3>
-                <p>Comprometidos em alcançar sempre o melhor resultado e entregar serviços com a melhor solução custo-benefício para os nossos clientes.</p>
-            </div>
-            
-            <div class="excellence-item">
-                <div class="icon">
-                    <i class="fas fa-clipboard-list"></i>
-                </div>
-                <h3>Equipe de excelência</h3>
-                <p>Todos atendem com simpatia e qualidade sempre buscando maximizar sua relação Clientes.</p>
-            </div>
-        </div>
-    </section>
-
-    <!-- Seção Testemunhos -->
-    <section class="testimonials">
-        <h2>NOSSA REPUTAÇÃO É IMPECÁVEL</h2>
-        
-        <div class="testimonials-grid">
-            <div class="testimonial">
-                <img src="/assets/img/logo_st_marche.png" alt="">
-                <p>"Mais o cabo resolver com qualidade e eficiência o seu trabalho, e ser uma pessoa de confiança para a imagem da nossa marca."</p>
-                <div class="client">St. Marche</div>
-            </div>
-            
-            <div class="testimonial">
-                <img src="/assets/img/logo_bradesco.png" alt="">
-                <p>"Um facilitador de soluções de nossas rotinas e colaborador. Valor em cada empresa de nosso grupo."</p>
-                <div class="client">Bradesco</div>
-            </div>
-            
-            <div class="testimonial">
-                <img src="/assets/img/logo_cultura_inglesa.png" alt="">
-                <p>"Não ter de se preocupar com os itens que envolvem nossa estrutura é poder focar em nosso propósito nos diferencia dos demais."</p>
-                <div class="client">Cultura Inglesa</div>
-            </div>
-        </div>
-    </section>
-
-    <!-- Rodapé -->
+            </details>
+        </section>
+    </main>
     <footer>
-        <div class="footer-top">
-            <div class="footer-logo">
-                <img src="assets/img/Logos/moby_logo_horizontal.png" alt="Moby Facilities">
+        <div class="wrap">
+            <div class="footer-main">
+                <a class="brand" href="index.html"><img src="assets/img/Logos/moby_logo_horizontal.png" width="1416" height="574" alt="Moby Facilities"></a>
+                <address>Av. das Nações Unidas, 18801, sala 1115<br>Santo Amaro, São Paulo – SP</address>
+                <div class="direct">
+                    <a href="tel:+551148611174">(11) 4861-1174</a>
+                    <a href="mailto:contato@mobyfacilities.com.br">contato@mobyfacilities.com.br</a>
+                </div>
+                <a href="https://www.instagram.com/mobyfacilities/" class="link">Instagram <svg class="icon up" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"/></svg></a>
             </div>
-            <!-- <div class="footer-links">
-                <ul>
-                    <li><a href="#">Trabalhos</a></li>
-                    <li><a href="#">Contato</a></li>
-                </ul>
-            </div> -->
-            <div class="footer-contact">
-                <p>(11) 4861-1174</p>
-                <p>contato@mobyfacilities.com.br</p>
-                <p>Av. das Nações Unidas, 18801 - Santo Amaro, São Paulo - SP, 04753-100 Sala 1115</p>
-                <button class="footer-button">Agende uma consulta</button>
+            <div class="footer-end">
+                <small>© 2026 Moby Facilities · Criado por Caio Francelino</small>
+                <details>
+                    <summary>Privacidade e uso de dados</summary>
+                    <p>Usamos as informações do formulário para responder ao seu contato. O site usa o Rybbit para medir visitas. Para dúvidas sobre seus dados, escreva para <a href="mailto:contato@mobyfacilities.com.br">contato@mobyfacilities.com.br</a>.</p>
+                </details>
             </div>
-        </div>
-        
-        <div class="footer-bottom">
-            <p>Política de cookies | Política de Privacidade</p>
-            <p>© 2025 por Moby Facilities | Criado por Caio Francelino</p>
         </div>
     </footer>
 </body>
