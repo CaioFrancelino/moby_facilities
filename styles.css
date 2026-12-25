@@ -98,7 +98,12 @@ nav [aria-current]::after {
 .hero { background: #032f35; position: relative; color: white; isolation: isolate; }
 .slides, .slides::after, .slides img { position: absolute; inset: 0; height: 100%; }
 .slides { z-index: -1; overflow: hidden; }
-.slides img { object-position: 50% 32%; opacity: 0; transition: opacity .6s; }
+.slides img {
+    object-position: 50% 32%;
+    opacity: 0;
+    mix-blend-mode: plus-lighter;
+    transition: opacity .85s ease-in-out;
+}
 .slides img.current { opacity: 1; }
 .slides::after {
     content: "";
@@ -125,6 +130,7 @@ progress::-moz-progress-bar { background: var(--mint); }
 .gallery-nav button {
     display: grid;
     place-items: center;
+    flex: none;
     border: 1px solid #ffffffab;
     border-radius: 50%;
     width: 46px;
@@ -132,6 +138,7 @@ progress::-moz-progress-bar { background: var(--mint); }
 }
 .gallery-nav button:hover { background: white; color: var(--ink); }
 .gallery-nav .icon { width: 21px; height: 21px; }
+.playback:not(.paused) .play, .playback.paused .pause { display: none; }
 .stats { display: grid; grid-template-columns: repeat(4, 1fr); padding-block: 3rem; }
 .stats div { display: flex; flex-direction: column-reverse; align-items: center; gap: .4rem; }
 .stats div + div { border-left: 1px solid var(--line); }

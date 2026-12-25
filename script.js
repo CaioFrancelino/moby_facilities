@@ -67,25 +67,61 @@ if (!reducedMotion.matches && 'IntersectionObserver' in window) {
 const gallery = document.querySelector('.gallery-nav');
 if (gallery) {
     const photos = document.querySelectorAll('.slides img');
+    const caption = gallery.querySelector('.caption');
+    const playback = gallery.querySelector('.playback');
+    const interval = 5000;
     let current = 0;
-    gallery.hidden = false;
-    gallery.querySelectorAll('button').forEach((button, index) => {
-        button.addEventListener('click', () => {
-            photos[current].classList.remove('current');
-            current = (current + (index ? 1 : -1) + photos.length) % photos.length;
-            photos[current].classList.add('current');
-            const caption = gallery.querySelector('.caption');
-            caption.textContent = photos[current].dataset.label;
-            if (!reducedMotion.matches) {
-                caption.animate([
-                    { opacity: 0, transform: 'translateY(6px)' },
-                    { opacity: 1, transform: 'translateY(0)' }
-                ], { duration: 320, easing: 'ease-out' });
-            }
-            gallery.querySelector('.position span').textContent = String(current + 1).padStart(2, '0');
-            gallery.querySelector('progress').value = current + 1;
-        });
+    let playing = !reducedMotion.matches;
+    let inView = true;
+    let timer;
+
+    function scheduleNext() {
+        clearTimeout(timer);
+        if (playing && inView && !document.hidden) {
+            timer = setTimeout(() => changePhoto(1), interval);
+        }
+    }
+
+    function changePhoto(step) {
+        photos[current].classList.remove('current');
+        current = (current + step + photos.length) % photos.length;
+        photos[current].classList.add('current');
+        caption.textContent = photos[current].dataset.label;
+        gallery.querySelector('.position span').textContent = String(current + 1).padStart(2, '0');
+        gallery.querySelector('progress').value = current + 1;
+        if (!reducedMotion.matches) {
+            caption.animate([
+                { opacity: 0, transform: 'translateY(6px)' },
+                { opacity: 1, transform: 'translateY(0)' }
+            ], { duration: 320, easing: 'ease-out' });
+        }
+        scheduleNext();
+    }
+
+    function setPlayback(enabled) {
+        playing = enabled;
+        playback.classList.toggle('paused', !playing);
+        playback.setAttribute('aria-label', playing ? 'Pausar troca automática' : 'Iniciar troca automática');
+        caption.setAttribute('aria-live', playing ? 'off' : 'polite');
+        scheduleNext();
+    }
+
+    gallery.querySelector('.previous').addEventListener('click', () => changePhoto(-1));
+    gallery.querySelector('.next').addEventListener('click', () => changePhoto(1));
+    playback.addEventListener('click', () => setPlayback(!playing));
+    document.addEventListener('visibilitychange', scheduleNext);
+    reducedMotion.addEventListener('change', () => {
+        if (reducedMotion.matches) setPlayback(false);
     });
+    if ('IntersectionObserver' in window) {
+        const observer = new IntersectionObserver(([entry]) => {
+            inView = entry.isIntersecting;
+            scheduleNext();
+        });
+        observer.observe(gallery.closest('.hero'));
+    }
+    gallery.hidden = false;
+    setPlayback(playing);
 }
 
 const form = document.getElementById('orcamento');
