@@ -46,6 +46,8 @@ diretorio-do-dominio/
 2. Use `.env.example` como modelo. Guarde o arquivo preenchido em `moby-private/.env`, com permissão 0600. Variáveis do processo têm precedência. O formulário não lê um `.env` na raiz pública.
 3. Configure `MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_PASSWORD`, `MAIL_FROM`, `MAIL_FROM_NAME` e `MAIL_TO`. A porta 465 usa TLS implícito. As outras usam STARTTLS obrigatório. Em homologação, use caixa e credenciais de teste.
 
+4. Para copiar os pedidos recebidos pela equipe, configure um único endereço em `MAIL_BCC` no ambiente privado. A confirmação do visitante não recebe cópia oculta. Deixe a variável vazia para desativar.
+
 ## Controles e diagnóstico
 
 - O formulário envia POST do próprio site em formato `application/x-www-form-urlencoded`. O servidor valida texto UTF-8, presença, tamanho e formato de e-mail. Rejeita origens divergentes quando o navegador fornece os cabeçalhos de origem. Há um campo oculto para filtrar preenchimento automático indevido.

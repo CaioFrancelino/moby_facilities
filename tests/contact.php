@@ -78,6 +78,7 @@ try {
         putenv($key);
         file_put_contents($dir . '/.env', "$key=$value\n", FILE_APPEND);
     }
+    putenv('MAIL_BCC');
     $mail = contactMail($clean, mailConfig($dir));
     check($mail->SMTPSecure === PHPMailer::ENCRYPTION_STARTTLS && $mail->SMTPAuth, 'SMTP autenticado com STARTTLS');
     check($mail->preSend(), 'composição MIME local');
@@ -105,6 +106,24 @@ try {
         check(str_contains($message->Body, 'Preço &amp; horário') && str_contains($message->Body, "Olá!<br>\nSala &lt;A&gt; &amp; B"), 'escape e linhas');
         check(str_contains($message->AltBody, $clean['message']) && str_contains($mime, 'text/plain'), 'cópia em texto puro');
     }
+    file_put_contents($dir . '/.env', "MAIL_BCC=privado@example.net\n", FILE_APPEND);
+    $withCopy = mailConfig($dir);
+    $internal = contactMail($clean, $withCopy);
+    check($internal->getBccAddresses() === [['privado@example.net', '']], 'cópia oculta da equipe');
+    check($internal->getToAddresses() === $mail->getToAddresses() && !$internal->getCcAddresses(), 'destinatário visível preservado');
+    check($internal->getReplyToAddresses() === $mail->getReplyToAddresses(), 'resposta da cópia ao solicitante');
+    check($internal->preSend() && !str_contains($internal->getSentMIMEMessage(), 'privado@example.net'), 'endereço oculto no MIME');
+    $receipt = Moby\confirmationMail($clean, $withCopy);
+    check(!$receipt->getBccAddresses() && !$receipt->getCcAddresses() && $receipt->getToAddresses() === $copy->getToAddresses(), 'confirmação sem cópias');
+    check(!contactMail($clean, ['MAIL_BCC' => 'EQUIPE@example.com'] + $config)->getBccAddresses(), 'sem duplicar equipe');
+    putenv("MAIL_BCC=teste@example.net\r\nCc: outro@example.net");
+    try {
+        mailConfig($dir);
+        check(false, 'cópia inválida');
+    } catch (RuntimeException $error) {
+        check($error->getMessage() === 'Configuração de cópia inválida.', 'rejeita cabeçalhos no endereço');
+    }
+    putenv('MAIL_BCC');
     $attempts = 0;
     $fail = static function ($message) use (&$attempts) {
         $attempts++;

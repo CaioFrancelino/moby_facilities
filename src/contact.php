@@ -144,6 +144,14 @@ function mailConfig(string $directory): array
         || !filter_var($config['MAIL_TO'], FILTER_VALIDATE_EMAIL)) {
         throw new RuntimeException('Configuração SMTP inválida.');
     }
+    $bcc = getenv('MAIL_BCC', true);
+    $bcc = $bcc === false ? ($file['MAIL_BCC'] ?? '') : $bcc;
+    if ($bcc !== '') {
+        if (!filter_var($bcc, FILTER_VALIDATE_EMAIL)) {
+            throw new RuntimeException('Configuração de cópia inválida.');
+        }
+        $config['MAIL_BCC'] = $bcc;
+    }
     return $config;
 }
 
@@ -167,6 +175,9 @@ function contactMail(array $data, array $config): PHPMailer
 {
     $mail = smtpMail($config);
     $mail->addAddress($config['MAIL_TO']);
+    if (!empty($config['MAIL_BCC']) && strcasecmp($config['MAIL_BCC'], $config['MAIL_TO']) !== 0) {
+        $mail->addBCC($config['MAIL_BCC']);
+    }
     $mail->addReplyTo($data['email'], $data['name'] . ' ' . $data['surname']);
     $mail->Subject = 'Novo contato: ' . $data['about'];
     composeContact($mail, $data, false);
