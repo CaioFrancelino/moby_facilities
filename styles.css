@@ -121,11 +121,15 @@ nav [aria-current]::after {
 .gallery-nav, .position { display: flex; align-items: center; gap: .75rem; }
 .gallery-nav { padding-bottom: 2rem; font-size: .96rem; font-weight: 700; }
 .position { margin-right: auto; font-size: .88rem; color: #c6dadb; font-variant-numeric: tabular-nums; }
-.position span { color: white; }
-progress { appearance: none; height: 3px; width: clamp(60px, 9vw, 140px); border: 0; background: #ffffff50; }
-progress::-webkit-progress-bar { background: transparent; }
-progress::-webkit-progress-value { background: var(--mint); }
-progress::-moz-progress-bar { background: var(--mint); }
+.slide-number { color: white; }
+.slide-track { height: 3px; width: clamp(60px, 9vw, 140px); background: #ffffff50; }
+.slide-fill {
+    display: block;
+    height: 100%;
+    background: var(--mint);
+    transform-origin: left;
+    transform: scaleX(0);
+}
 .caption { margin-right: .8rem; text-shadow: 0 1px 5px #1238; }
 .gallery-nav button {
     display: grid;
@@ -422,8 +426,6 @@ footer details p { margin-top: .75rem; overflow-wrap: anywhere; }
     }
 
     .slides img.current { animation: settle 1.7s var(--ease-out); }
-    progress::-webkit-progress-value { transition: width .45s var(--ease-out); }
-    progress::-moz-progress-bar { transition: width .45s var(--ease-out); }
     .counted + .plus { animation: accent .4s ease-out; }
     .logos img:nth-child(2), .about > div { animation-delay: 85ms; }
     .logos img:nth-child(3) { animation-delay: 170ms; }

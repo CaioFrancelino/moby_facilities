@@ -69,16 +69,20 @@ if (gallery) {
     const photos = document.querySelectorAll('.slides img');
     const caption = gallery.querySelector('.caption');
     const playback = gallery.querySelector('.playback');
-    const interval = 5000;
+    const slideNumber = gallery.querySelector('.slide-number');
+    const progress = gallery.querySelector('.slide-fill').animate([
+        { transform: 'scaleX(0)' },
+        { transform: 'scaleX(1)' }
+    ], { duration: 5000, easing: 'linear', fill: 'both' });
     let current = 0;
     let playing = !reducedMotion.matches;
     let inView = true;
-    let timer;
 
-    function scheduleNext() {
-        clearTimeout(timer);
+    function syncPlayback() {
         if (playing && inView && !document.hidden) {
-            timer = setTimeout(() => changePhoto(1), interval);
+            progress.play();
+        } else {
+            progress.pause();
         }
     }
 
@@ -87,15 +91,15 @@ if (gallery) {
         current = (current + step + photos.length) % photos.length;
         photos[current].classList.add('current');
         caption.textContent = photos[current].dataset.label;
-        gallery.querySelector('.position span').textContent = String(current + 1).padStart(2, '0');
-        gallery.querySelector('progress').value = current + 1;
+        slideNumber.textContent = String(current + 1).padStart(2, '0');
+        progress.currentTime = 0;
         if (!reducedMotion.matches) {
             caption.animate([
                 { opacity: 0, transform: 'translateY(6px)' },
                 { opacity: 1, transform: 'translateY(0)' }
             ], { duration: 320, easing: 'ease-out' });
         }
-        scheduleNext();
+        syncPlayback();
     }
 
     function setPlayback(enabled) {
@@ -103,20 +107,23 @@ if (gallery) {
         playback.classList.toggle('paused', !playing);
         playback.setAttribute('aria-label', playing ? 'Pausar troca automática' : 'Iniciar troca automática');
         caption.setAttribute('aria-live', playing ? 'off' : 'polite');
-        scheduleNext();
+        syncPlayback();
     }
 
+    progress.onfinish = () => {
+        if (progress.playState === 'finished') changePhoto(1);
+    };
     gallery.querySelector('.previous').addEventListener('click', () => changePhoto(-1));
     gallery.querySelector('.next').addEventListener('click', () => changePhoto(1));
     playback.addEventListener('click', () => setPlayback(!playing));
-    document.addEventListener('visibilitychange', scheduleNext);
+    document.addEventListener('visibilitychange', syncPlayback);
     reducedMotion.addEventListener('change', () => {
         if (reducedMotion.matches) setPlayback(false);
     });
     if ('IntersectionObserver' in window) {
         const observer = new IntersectionObserver(([entry]) => {
             inView = entry.isIntersecting;
-            scheduleNext();
+            syncPlayback();
         });
         observer.observe(gallery.closest('.hero'));
     }
