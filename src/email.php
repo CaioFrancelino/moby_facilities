@@ -10,7 +10,6 @@ function composeContact(PHPMailer $mail, array $data, bool $confirmation): void
 {
     $mail->isHTML(true);
     $mail->Encoding = PHPMailer::ENCODING_QUOTED_PRINTABLE;
-    $mail->addEmbeddedImage(__DIR__ . '/../assets/img/Logos/moby_logo_horizontal.png', 'moby-logo', 'moby.png');
 
     $title = $confirmation ? 'Recebemos sua mensagem!' : 'Novo pedido de orçamento';
     $intro = $confirmation
@@ -38,7 +37,7 @@ function composeContact(PHPMailer $mail, array $data, bool $confirmation): void
         $at = strrpos($data['email'], '@');
         $address = rawurlencode(substr($data['email'], 0, $at)) . substr($data['email'], $at);
         $contact = <<<HTML
-        <p style="margin:0 0 20px"><strong style="color:#063d42">$name</strong><br>
+        <p class="moby-contact" style="margin:0 0 20px"><strong style="color:#063d42">$name</strong><br>
         <a href="mailto:$address" style="color:#006970">$email</a></p>
         HTML;
     }
@@ -47,32 +46,53 @@ function composeContact(PHPMailer $mail, array $data, bool $confirmation): void
     $mail->Body = <<<HTML
     <!doctype html>
     <html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-    <title>$title</title></head>
-    <body style="margin:0;background:#f1f7f5">
-    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" bgcolor="#f1f7f5">
+    <meta name="color-scheme" content="light dark">
+    <meta name="supported-color-schemes" content="light dark">
+    <title>$title</title>
+    <style>
+      :root { color-scheme: light dark; supported-color-schemes: light dark; }
+      @media (prefers-color-scheme: dark) {
+        .moby-canvas { background-color:#0b191c !important; }
+        .moby-card { background-color:#14282c !important; color:#e1eeee !important; }
+        .moby-brand { background-color:#14282c !important; padding:16px 6% !important; }
+        .moby-brand td { padding:10px 14px !important; }
+        .moby-banner { background-color:#063d42 !important; }
+        .moby-banner h1, .moby-card .moby-emphasis, .moby-contact strong { color:#ffffff !important; }
+        .moby-banner p, .moby-card a, .moby-request strong, .moby-footer strong { color:#80f2d3 !important; }
+        .moby-request { background-color:#203a3e !important; border-color:#64efcb !important; }
+        .moby-footer { color:#c5dada !important; border-color:#39565a !important; }
+      }
+    </style>
+    </head>
+    <body class="moby-canvas" style="margin:0;background:#f1f7f5">
+    <table class="moby-canvas" role="presentation" width="100%" cellspacing="0" cellpadding="0" bgcolor="#f1f7f5">
     <tr><td align="center" style="padding:24px 12px">
     <!--[if mso]><table role="presentation" width="600"><tr><td><![endif]-->
-    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" bgcolor="#ffffff"
+    <table class="moby-card" role="presentation" width="100%" cellspacing="0" cellpadding="0" bgcolor="#ffffff"
       style="max-width:600px;table-layout:fixed;border-radius:18px;overflow:hidden;font-family:Avenir,'Segoe UI',Arial,sans-serif;text-align:left;color:#405d60;font-size:16px;line-height:1.55">
-    <tr><td style="padding:22px 6%">
-      <img src="cid:moby-logo" width="128" height="52" alt="Moby Facilities" style="display:block;border:0">
+    <tr><td class="moby-brand" style="padding:22px 6%">
+      <table role="presentation" cellspacing="0" cellpadding="0"><tr>
+        <td bgcolor="#ffffff" style="border-radius:12px;background-color:#ffffff;background-image:linear-gradient(#ffffff,#ffffff)">
+          <img src="https://mobyfacilities.com.br/assets/img/Logos/moby_logo_horizontal.png" width="128" height="52" alt="Moby Facilities" style="display:block;border:0;color:#063d42">
+        </td>
+      </tr></table>
     </td></tr>
-    <tr><td bgcolor="#063d42" style="padding:26px 6%">
+    <tr><td class="moby-banner" bgcolor="#063d42" style="padding:26px 6%">
       <p style="margin:0 0 8px;color:#64efcb;font-size:12px;font-weight:bold;letter-spacing:2px">ORÇAMENTO</p>
       <h1 style="margin:0;color:#ffffff;font-size:28px;line-height:1.2">$title</h1>
     </td></tr>
     <tr><td style="padding:26px 6%;overflow-wrap:anywhere;word-break:break-word">
       <p style="margin:0 0 20px">$intro</p>
       $contact
-      <div style="background:#f1f7f5;border-left:4px solid #007464;padding:18px">
+      <div class="moby-request" style="background:#f1f7f5;border-left:4px solid #007464;padding:18px">
         <strong style="color:#006970;font-size:14px">Assunto</strong>
-        <p style="margin:3px 0 16px;color:#063d42;font-weight:bold">$subject</p>
+        <p class="moby-emphasis" style="margin:3px 0 16px;color:#063d42;font-weight:bold">$subject</p>
         <strong style="color:#006970;font-size:14px">Mensagem</strong>
         <p style="margin:3px 0 0">$message</p>
       </div>
-      <p style="margin:22px 0 0;color:#063d42">$note</p>
+      <p class="moby-emphasis" style="margin:22px 0 0;color:#063d42">$note</p>
     </td></tr>
-    <tr><td style="border-top:1px solid #d5e3e1;padding:18px 6%;font-size:13px">
+    <tr><td class="moby-footer" style="border-top:1px solid #d5e3e1;padding:18px 6%;font-size:13px">
       <strong style="color:#006970">Moby Facilities</strong><br>$notice
     </td></tr>
     </table>

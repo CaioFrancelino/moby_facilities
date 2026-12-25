@@ -99,7 +99,9 @@ try {
     foreach ($sent as $message) {
         $mime = $message->getSentMIMEMessage();
         check($message->From === $config['MAIL_FROM'] && !$message->getCcAddresses() && !$message->getBccAddresses(), 'remetente e isolamento');
-        check(str_contains($mime, 'Content-ID: <moby-logo>') && str_contains($message->Body, 'cid:moby-logo'), 'logo incorporado');
+        check(str_contains($message->Body, 'src="https://mobyfacilities.com.br/assets/img/Logos/moby_logo_horizontal.png"'), 'logo pública via HTTPS');
+        check($message->getAttachments() === [] && !preg_match('/^(Content-ID|Content-Disposition):|^Content-Type: image\//mi', $mime), 'sem anexos nem imagens MIME');
+        check(str_contains($message->Body, 'prefers-color-scheme: dark') && str_contains($message->Body, 'alt="Moby Facilities"'), 'modo escuro e texto alternativo');
         check(str_contains($message->Body, 'Preço &amp; horário') && str_contains($message->Body, "Olá!<br>\nSala &lt;A&gt; &amp; B"), 'escape e linhas');
         check(str_contains($message->AltBody, $clean['message']) && str_contains($mime, 'text/plain'), 'cópia em texto puro');
     }
