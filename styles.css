@@ -6,6 +6,13 @@
 }
 @font-face {
     font-family: Avenir;
+    src: url(assets/fonts/AvenirLTStd-Oblique.woff2) format("woff2");
+    font-weight: 400;
+    font-style: italic;
+    font-display: swap;
+}
+@font-face {
+    font-family: Avenir;
     src: url(assets/fonts/AvenirLTStd-Heavy.woff2) format("woff2");
     font-weight: 700;
     font-display: swap;
@@ -219,6 +226,7 @@ nav [aria-current]::after {
     font-weight: 700;
     color: var(--ink);
 }
+.review-list dd { font-style: italic; }
 @media (max-width: 760px) {
     .review-list { grid-template-columns: 1fr; gap: 1.2rem; padding-block: 1.25rem; }
     .review-list dt { padding-top: .85rem; margin-bottom: .3rem; }
