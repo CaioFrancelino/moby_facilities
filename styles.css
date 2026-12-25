@@ -168,10 +168,58 @@ progress::-moz-progress-bar { background: var(--mint); }
 .logos img { width: min(25%, 160px); max-height: 75px; object-fit: contain; }
 
 .reviews { margin-top: 2.5rem; }
-.reviews summary { color: var(--teal); font-weight: 700; padding-block: .7rem; }
-.reviews div { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: 2rem; margin-top: 2rem; }
-blockquote { text-align: left; margin: 0; color: var(--body); }
-cite { display: block; color: var(--ink); font-weight: 700; font-style: normal; margin-top: 1rem; }
+.reviews summary {
+    display: inline-flex;
+    align-items: center;
+    gap: .55rem;
+    padding: .7rem 1rem;
+    color: var(--teal);
+    font-weight: 700;
+    border-radius: 2rem;
+    list-style: none;
+}
+.reviews summary::-webkit-details-marker { display: none; }
+.reviews summary:hover { background: var(--wash); }
+.reviews[open] .show-reviews, .reviews:not([open]) .hide-reviews { display: none; }
+.reviews[open] .icon { transform: rotate(180deg); }
+.reviews-panel { min-height: 0; overflow: hidden; color: var(--body); }
+.review-list {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: clamp(1.4rem, 3vw, 3rem);
+    padding-block: 2rem 1.5rem;
+    text-align: left;
+}
+.review-list dt {
+    padding-top: 1.15rem;
+    margin-bottom: .55rem;
+    border-top: 2px solid #00af98;
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: var(--ink);
+}
+@media (max-width: 760px) {
+    .review-list { grid-template-columns: 1fr; gap: 1.2rem; padding-block: 1.25rem; }
+    .review-list dt { padding-top: .85rem; margin-bottom: .3rem; }
+}
+
+/* O painel acompanha a altura do texto, inclusive quando as colunas se empilham. */
+@media (prefers-reduced-motion: no-preference) {
+    .reviews::details-content {
+        display: grid;
+        grid-template-rows: 0fr;
+        opacity: 0;
+        transform: translateY(-12px);
+        transition: grid-template-rows .48s cubic-bezier(.25, .65, .35, 1),
+                    opacity .38s ease, transform .48s var(--ease-out),
+                    content-visibility .48s allow-discrete;
+    }
+    .reviews[open]::details-content {
+        grid-template-rows: 1fr;
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
 
 /* Orçamento */
 .contact { padding-block: clamp(3.2rem, 5vw, 6rem); }
