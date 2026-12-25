@@ -8,10 +8,13 @@ use Dotenv\Dotenv;
 use PHPMailer\PHPMailer\PHPMailer;
 use RuntimeException;
 
+require_once __DIR__ . '/email.php';
+
 const FIELD_LIMITS = ['name' => 80, 'surname' => 100, 'email' => 254, 'about' => 150, 'message' => 3000];
 const WINDOW_SECONDS = 900;
 const PER_IP = 5;
 const TOTAL = 100;
+const CONFIRMATIONS_PER_ADDRESS = 3;
 
 function contactFields(array $post): ?array
 {
@@ -82,7 +85,7 @@ function privateDirectory(): string
 
 // Um único arquivo com no máximo TOTAL registros. A trava serializa a reserva
 // de vagas antes do SMTP, inclusive quando há vários processos PHP.
-function retryAfter(string $directory, string $ip, int $now): int
+function reserveContact(string $directory, string $ip, string $email, int $now): array
 {
     $address = inet_pton($ip);
     if ($address === false) {
@@ -104,14 +107,18 @@ function retryAfter(string $directory, string $ip, int $now): int
         $mine = array_values(array_filter($active, static fn(array $event): bool => $event[1] === $client));
         if (count($mine) >= PER_IP || count($active) >= TOTAL) {
             $oldest = count($mine) >= PER_IP ? $mine[0] : $active[0];
-            return max(1, $oldest[0] + WINDOW_SECONDS - $now);
+            return ['delay' => max(1, $oldest[0] + WINDOW_SECONDS - $now), 'confirm' => false];
         }
-        $active[] = [$now, $client];
+        // Limitar cópias para uma caixa sem bloquear pedidos legítimos para a equipe.
+        $recipient = hash_hmac('sha256', strtolower($email), $salt);
+        $copies = array_filter($active, static fn(array $event): bool => ($event[2] ?? null) === $recipient);
+        $confirm = count($copies) < CONFIRMATIONS_PER_ADDRESS;
+        $active[] = [$now, $client, $confirm ? $recipient : null];
         $json = json_encode(['salt' => $salt, 'events' => $active], JSON_THROW_ON_ERROR);
         if (!rewind($file) || !ftruncate($file, 0) || fwrite($file, $json) !== strlen($json) || !fflush($file)) {
             throw new RuntimeException('Falha ao registrar o limite.');
         }
-        return 0;
+        return ['delay' => 0, 'confirm' => $confirm];
     } finally {
         fclose($file);
     }
@@ -140,7 +147,7 @@ function mailConfig(string $directory): array
     return $config;
 }
 
-function contactMail(array $data, array $config): PHPMailer
+function smtpMail(array $config): PHPMailer
 {
     $mail = new PHPMailer(true);
     $mail->isSMTP();
@@ -153,19 +160,45 @@ function contactMail(array $data, array $config): PHPMailer
     $mail->SMTPSecure = $mail->Port === 465 ? PHPMailer::ENCRYPTION_SMTPS : PHPMailer::ENCRYPTION_STARTTLS;
     $mail->Timeout = 10;
     $mail->setFrom($config['MAIL_FROM'], $config['MAIL_FROM_NAME']);
+    return $mail;
+}
+
+function contactMail(array $data, array $config): PHPMailer
+{
+    $mail = smtpMail($config);
     $mail->addAddress($config['MAIL_TO']);
     $mail->addReplyTo($data['email'], $data['name'] . ' ' . $data['surname']);
     $mail->Subject = 'Novo contato: ' . $data['about'];
-    $mail->isHTML(true);
-    $html = array_map(static fn(string $s): string => htmlspecialchars($s, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'), $data);
-    $mail->Body = sprintf(
-        '<p><strong>Nome:</strong> %s %s</p><p><strong>E-mail:</strong> %s</p>'
-        . '<p><strong>Assunto:</strong> %s</p><p><strong>Mensagem:</strong><br>%s</p>',
-        $html['name'], $html['surname'], $html['email'], $html['about'], nl2br($html['message'])
-    );
-    $mail->AltBody = sprintf(
-        "Nome: %s %s\nE-mail: %s\nAssunto: %s\nMensagem:\n%s",
-        $data['name'], $data['surname'], $data['email'], $data['about'], $data['message']
-    );
+    composeContact($mail, $data, false);
     return $mail;
+}
+
+function confirmationMail(array $data, array $config): PHPMailer
+{
+    $mail = smtpMail($config);
+    $mail->addAddress($data['email']);
+    $mail->addReplyTo($config['MAIL_TO'], $config['MAIL_FROM_NAME']);
+    $mail->addCustomHeader('Auto-Submitted', 'auto-replied');
+    $mail->addCustomHeader('X-Auto-Response-Suppress', 'All');
+    $mail->Subject = 'Recebemos sua solicitação de orçamento | Moby Facilities';
+    composeContact($mail, $data, true);
+    return $mail;
+}
+
+function deliverContact(array $data, array $config, bool $confirm, callable $send): void
+{
+    if (!$send(contactMail($data, $config))) {
+        throw new RuntimeException('Falha no envio para a equipe.');
+    }
+    if (!$confirm) {
+        return;
+    }
+    // O pedido já foi aceito pelo SMTP. Uma falha na cópia não deve provocar reenvio.
+    try {
+        if (!$send(confirmationMail($data, $config))) {
+            throw new RuntimeException();
+        }
+    } catch (\Throwable $error) {
+        error_log('Moby: falha na confirmação (' . $error::class . ').');
+    }
 }

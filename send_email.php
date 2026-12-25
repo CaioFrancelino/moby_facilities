@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-use function Moby\{contactFields, contactMail, mailConfig, privateDirectory, requestStatus, retryAfter};
+use function Moby\{contactFields, deliverContact, mailConfig, privateDirectory, requestStatus, reserveContact};
 
 ini_set('display_errors', '0');
 header('Content-Type: text/plain; charset=UTF-8');
@@ -32,15 +32,13 @@ try {
         rejectContact(422, 'Confira os campos obrigatórios, o e-mail e o tamanho da mensagem.');
     }
     $directory = privateDirectory();
-    $delay = retryAfter($directory, $_SERVER['REMOTE_ADDR'] ?? '', time());
+    $reservation = reserveContact($directory, $_SERVER['REMOTE_ADDR'] ?? '', $data['email'], time());
+    $delay = $reservation['delay'];
     if ($delay > 0) {
         header('Retry-After: ' . $delay);
         rejectContact(429, 'Limite de envios atingido. Tente novamente em alguns minutos.');
     }
-    $mail = contactMail($data, mailConfig($directory));
-    if (!$mail->send()) {
-        throw new RuntimeException();
-    }
+    deliverContact($data, mailConfig($directory), $reservation['confirm'], static fn($mail) => $mail->send());
     header('Location: agradecimento.html', true, 303);
 } catch (Throwable $error) {
     error_log('Moby: falha no contato (' . $error::class . ').');

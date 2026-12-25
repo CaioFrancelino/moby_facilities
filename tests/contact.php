@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-use function Moby\{contactFields, contactMail, mailConfig, privateDirectory, requestStatus, retryAfter};
+use function Moby\{contactFields, contactMail, mailConfig, privateDirectory, requestStatus, reserveContact};
 use PHPMailer\PHPMailer\PHPMailer;
 
 if (PHP_SAPI !== 'cli') {
@@ -85,6 +85,49 @@ try {
     check(str_contains($mail->AltBody, 'Sala <A> & B'), 'texto alternativo');
     check($mail->getToAddresses() === [['equipe@example.com', '']], 'destino fixo');
     check(array_values($mail->getReplyToAddresses())[0][0] === $clean['email'], 'resposta ao visitante');
+    $sent = [];
+    Moby\deliverContact($clean, $config, true, static function ($message) use (&$sent) {
+        $sent[] = $message;
+        return $message->preSend();
+    });
+    check(count($sent) === 2 && $sent[0]->getToAddresses() === $mail->getToAddresses(), 'equipe primeiro');
+    $copy = $sent[1];
+    check($copy->getToAddresses() === [[$clean['email'], '']], 'confirmação individual');
+    check(array_values($copy->getReplyToAddresses()) === [['equipe@example.com', 'Moby']], 'resposta à equipe');
+    check(str_contains($copy->Body, 'Olá, João!') && str_contains($copy->Body, 'Obrigado'), 'agradecimento');
+    check(str_contains($copy->getSentMIMEMessage(), 'Auto-Submitted: auto-replied'), 'resposta automática');
+    foreach ($sent as $message) {
+        $mime = $message->getSentMIMEMessage();
+        check($message->From === $config['MAIL_FROM'] && !$message->getCcAddresses() && !$message->getBccAddresses(), 'remetente e isolamento');
+        check(str_contains($mime, 'Content-ID: <moby-logo>') && str_contains($message->Body, 'cid:moby-logo'), 'logo incorporado');
+        check(str_contains($message->Body, 'Preço &amp; horário') && str_contains($message->Body, "Olá!<br>\nSala &lt;A&gt; &amp; B"), 'escape e linhas');
+        check(str_contains($message->AltBody, $clean['message']) && str_contains($mime, 'text/plain'), 'cópia em texto puro');
+    }
+    $attempts = 0;
+    $fail = static function ($message) use (&$attempts) {
+        $attempts++;
+        return false;
+    };
+    try {
+        Moby\deliverContact($clean, $config, true, $fail);
+        check(false, 'erro da equipe deve interromper o envio');
+    } catch (RuntimeException $error) {
+        check($attempts === 1, 'não confirma se o primeiro envio falhar');
+    }
+    $attempts = 0;
+    $mock = static function ($message) use (&$attempts) {
+        return ++$attempts === 1;
+    };
+    Moby\deliverContact($clean, $config, false, $mock);
+    check($attempts === 1, 'sem confirmação acima do limite');
+    $attempts = 0;
+    $log = ini_set('error_log', "$dir/test.log");
+    try {
+        Moby\deliverContact($clean, $config, true, $mock);
+        check($attempts === 2 && str_contains(file_get_contents("$dir/test.log"), 'falha na confirmação'), 'falha da cópia registrada sem repetir o pedido');
+    } finally {
+        ini_set('error_log', $log);
+    }
     putenv('MAIL_PORT=465');
     check(contactMail($clean, mailConfig($dir))->SMTPSecure === PHPMailer::ENCRYPTION_SMTPS, 'TLS implícito');
     putenv('MAIL_PASSWORD=');
@@ -96,18 +139,22 @@ try {
     }
 
     for ($i = 0; $i < Moby\PER_IP; $i++) {
-        check(retryAfter($dir, '192.0.2.1', 1000) === 0, 'reserva de envio');
+        $reservation = reserveContact($dir, '192.0.2.1', $clean['email'], 1000);
+        check($reservation['delay'] === 0, 'reserva de envio');
+        check($reservation['confirm'] === ($i < Moby\CONFIRMATIONS_PER_ADDRESS), 'limite de confirmações');
     }
-    check(retryAfter($dir, '192.0.2.1', 1010) === Moby\WINDOW_SECONDS - 10, 'limite por endereço');
-    check(retryAfter($dir, '2001:db8::1', 1010) === 0, 'outro visitante');
+    check(reserveContact($dir, '192.0.2.1', $clean['email'], 1010)['delay'] === Moby\WINDOW_SECONDS - 10, 'limite por endereço');
+    $reservation = reserveContact($dir, '2001:db8::1', strtolower($clean['email']), 1010);
+    check($reservation === ['delay' => 0, 'confirm' => false], 'limite da caixa mesmo com outro IP');
+    check(!str_contains(file_get_contents($dir . '/contact-limits.json'), 'example.com'), 'sem e-mail em texto puro');
     check(!str_contains(file_get_contents($dir . '/contact-limits.json'), '192.0.2.1'), 'sem IP em texto puro');
     for ($i = 2; $i <= Moby\TOTAL - Moby\PER_IP; $i++) {
-        check(retryAfter($dir, "192.0.2.$i", 1010) === 0, 'reserva global');
+        check(reserveContact($dir, "192.0.2.$i", $clean['email'], 1010)['delay'] === 0, 'reserva global');
     }
-    check(retryAfter($dir, '192.0.2.250', 1011) > 0, 'limite global');
-    check(retryAfter($dir, '192.0.2.1', 1000 + Moby\WINDOW_SECONDS) === 0, 'expiração das reservas');
+    check(reserveContact($dir, '192.0.2.250', $clean['email'], 1011)['delay'] > 0, 'limite global');
+    check(reserveContact($dir, '192.0.2.1', $clean['email'], 1000 + Moby\WINDOW_SECONDS)['delay'] === 0, 'expiração das reservas');
 } finally {
-    foreach (['.env', 'contact-limits.json'] as $name) {
+    foreach (['.env', 'contact-limits.json', 'test.log'] as $name) {
         if (is_file("$dir/$name")) {
             unlink("$dir/$name");
         }
