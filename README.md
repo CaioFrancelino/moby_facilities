@@ -4,7 +4,7 @@ Site institucional em HTML, CSS e JavaScript. O formulário de orçamento usa PH
 
 ## Identidade visual dos e-mails
 
-O modelo compartilhado em `src/email.php` usa o logo horizontal incorporado, o verde escuro `#063d42`, o menta `#64efcb` e o fundo `#f1f7f5` do site. Ao alterar a identidade em `styles.css`, atualize também o modelo. Os estilos ficam no HTML para funcionar em leitores de e-mail. A fonte de preferência é Avenir, com Segoe UI e Arial como alternativas. Cada envio inclui texto simples.
+O modelo compartilhado em `src/email.php` usa o logo horizontal hospedado no domínio da Moby via HTTPS, sem anexos, o verde escuro `#063d42`, o menta `#64efcb` e o fundo `#f1f7f5` do site. Ao alterar a identidade em `styles.css`, atualize também o modelo. Os estilos ficam no HTML para funcionar em leitores de e-mail. A fonte de preferência é Avenir, com Segoe UI e Arial como alternativas. O modo escuro usa uma base branca para preservar as cores da marca. Se o aplicativo bloquear imagens remotas, a logo tem texto alternativo. Cada envio inclui texto simples.
 
 Se o primeiro envio falhar, o site retorna 503 e não envia confirmação. Se apenas a confirmação falhar, o site registra o erro sem dados do formulário e mantém o sucesso do pedido. Não há reenvio automático.
 
